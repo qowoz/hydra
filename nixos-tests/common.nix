@@ -1,7 +1,3 @@
-{
-  nixosModules,
-}:
-
 let
   # Shared nix settings for all test VMs
   nixSettings = {
@@ -57,11 +53,11 @@ in
     { pkgs, ... }:
     {
       imports = [
-        nixosModules.web-app
-        nixosModules.notify
-        nixosModules.evaluator
-        nixosModules.queue-runner
-        nixosModules.ad-hoc
+        ../nixos-modules/web-app.nix
+        ../nixos-modules/notify-module.nix
+        ../nixos-modules/evaluator-module.nix
+        ../nixos-modules/queue-runner-module.nix
+        ../nixos-modules/ad-hoc-module.nix
       ];
 
       services.hydra-dev.enable = true;
@@ -82,6 +78,7 @@ in
       time.timeZone = "UTC";
 
       nix = nixSettings // {
+        package = pkgs.hydraPackages.hydra.nix;
         extraOptions = ''
           allowed-uris = https://github.com/
         '';
@@ -99,10 +96,10 @@ in
     };
 
   builderConfig =
-    { ... }:
+    { pkgs, ... }:
     {
       imports = [
-        nixosModules.builder
+        ../nixos-modules/builder-module.nix
       ];
 
       services.hydra-queue-builder-dev.enable = true;
@@ -111,6 +108,8 @@ in
       virtualisation.memorySize = 2048;
       virtualisation.writableStore = true;
 
-      nix = nixSettings;
+      nix = nixSettings // {
+        package = pkgs.hydraPackages.hydra.nix;
+      };
     };
 }
